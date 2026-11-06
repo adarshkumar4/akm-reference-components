@@ -1,0 +1,8 @@
+{
+    "id": "catalog-small-business-broadband",
+    "name": "Small Business Broadband Catalog",
+    "description": "Catalog of small-business broadband product offerings used by the Delegated AI Agent Identity PoC",
+    "catalogType": "Product",
+    "lifecycleStatus": "Launched",
+    "@type": "Catalog"
+}

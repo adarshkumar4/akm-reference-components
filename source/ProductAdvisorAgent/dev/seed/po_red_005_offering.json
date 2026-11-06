@@ -1,0 +1,45 @@
+{
+    "id": "PO-RED-005",
+    "name": "Red Business Broadband Basic",
+    "description": "RED brand small business broadband offering, basic tier, 100 Mbps download speed",
+    "lifecycleStatus": "Launched",
+    "category": [
+        {
+            "id": "category-small-business-broadband",
+            "href": "/productCatalogManagement/v4/category/category-small-business-broadband",
+            "name": "small-business-broadband",
+            "@referredType": "Category"
+        }
+    ],
+    "marketSegment": [
+        {
+            "id": "small-business",
+            "name": "small-business",
+            "@referredType": "MarketSegment"
+        }
+    ],
+    "productOfferingTerm": [
+        {
+            "name": "24-month term",
+            "duration": {
+                "amount": 24,
+                "units": "month"
+            }
+        }
+    ],
+    "productSpecification": {
+        "id": "spec-red-005",
+        "href": "/productCatalogManagement/v4/productSpecification/spec-red-005",
+        "name": "Red Business Broadband Basic Specification",
+        "@referredType": "ProductSpecification"
+    },
+    "productOfferingPrice": [
+        {
+            "id": "price-red-005",
+            "href": "/productCatalogManagement/v4/productOfferingPrice/price-red-005",
+            "name": "Red Business Broadband Basic - Monthly Price",
+            "@referredType": "ProductOfferingPrice"
+        }
+    ],
+    "@type": "ProductOffering"
+}

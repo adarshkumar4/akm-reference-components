@@ -1,0 +1,45 @@
+{
+    "id": "PO-RED-004",
+    "name": "Red Consumer Fibre 100",
+    "description": "RED brand consumer broadband offering with 100 Mbps download speed",
+    "lifecycleStatus": "Launched",
+    "category": [
+        {
+            "id": "category-small-business-broadband",
+            "href": "/productCatalogManagement/v4/category/category-small-business-broadband",
+            "name": "small-business-broadband",
+            "@referredType": "Category"
+        }
+    ],
+    "marketSegment": [
+        {
+            "id": "consumer",
+            "name": "consumer",
+            "@referredType": "MarketSegment"
+        }
+    ],
+    "productOfferingTerm": [
+        {
+            "name": "24-month term",
+            "duration": {
+                "amount": 24,
+                "units": "month"
+            }
+        }
+    ],
+    "productSpecification": {
+        "id": "spec-red-004",
+        "href": "/productCatalogManagement/v4/productSpecification/spec-red-004",
+        "name": "Red Consumer Fibre 100 Specification",
+        "@referredType": "ProductSpecification"
+    },
+    "productOfferingPrice": [
+        {
+            "id": "price-red-004",
+            "href": "/productCatalogManagement/v4/productOfferingPrice/price-red-004",
+            "name": "Red Consumer Fibre 100 - Monthly Price",
+            "@referredType": "ProductOfferingPrice"
+        }
+    ],
+    "@type": "ProductOffering"
+}

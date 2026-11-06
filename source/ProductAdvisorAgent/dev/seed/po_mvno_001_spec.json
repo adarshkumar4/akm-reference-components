@@ -1,0 +1,23 @@
+{
+    "id": "spec-mvno-001",
+    "name": "Partner Broadband 100 Specification",
+    "description": "MVNO brand small business broadband product specification, 100 Mbps download speed",
+    "brand": "MVNO",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+        {
+            "name": "downloadSpeed",
+            "description": "Download speed",
+            "valueType": "number",
+            "productSpecCharacteristicValue": [
+                {
+                    "isDefault": true,
+                    "valueType": "number",
+                    "unitOfMeasure": "Mbps",
+                    "value": 100
+                }
+            ]
+        }
+    ],
+    "@type": "ProductSpecification"
+}

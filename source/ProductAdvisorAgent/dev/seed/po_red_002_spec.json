@@ -1,0 +1,23 @@
+{
+    "id": "spec-red-002",
+    "name": "Red Business Broadband 500 Specification",
+    "description": "RED brand small business broadband product specification, 500 Mbps download speed",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+        {
+            "name": "downloadSpeed",
+            "description": "Download speed",
+            "valueType": "number",
+            "productSpecCharacteristicValue": [
+                {
+                    "isDefault": true,
+                    "valueType": "number",
+                    "unitOfMeasure": "Mbps",
+                    "value": 500
+                }
+            ]
+        }
+    ],
+    "@type": "ProductSpecification"
+}

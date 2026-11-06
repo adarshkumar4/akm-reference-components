@@ -1,0 +1,45 @@
+{
+    "id": "PO-RED-002",
+    "name": "Red Business Broadband 500",
+    "description": "RED brand small business broadband offering with 500 Mbps download speed",
+    "lifecycleStatus": "Launched",
+    "category": [
+        {
+            "id": "category-small-business-broadband",
+            "href": "/productCatalogManagement/v4/category/category-small-business-broadband",
+            "name": "small-business-broadband",
+            "@referredType": "Category"
+        }
+    ],
+    "marketSegment": [
+        {
+            "id": "small-business",
+            "name": "small-business",
+            "@referredType": "MarketSegment"
+        }
+    ],
+    "productOfferingTerm": [
+        {
+            "name": "24-month term",
+            "duration": {
+                "amount": 24,
+                "units": "month"
+            }
+        }
+    ],
+    "productSpecification": {
+        "id": "spec-red-002",
+        "href": "/productCatalogManagement/v4/productSpecification/spec-red-002",
+        "name": "Red Business Broadband 500 Specification",
+        "@referredType": "ProductSpecification"
+    },
+    "productOfferingPrice": [
+        {
+            "id": "price-red-002",
+            "href": "/productCatalogManagement/v4/productOfferingPrice/price-red-002",
+            "name": "Red Business Broadband 500 - Monthly Price",
+            "@referredType": "ProductOfferingPrice"
+        }
+    ],
+    "@type": "ProductOffering"
+}

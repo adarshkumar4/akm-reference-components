@@ -1,0 +1,24 @@
+{
+    "id": "price-mvno-002",
+    "name": "Partner Broadband 500 - Monthly Price",
+    "description": "Monthly recurring charge for Partner Broadband 500, before tax",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "lifecycleStatus": "Launched",
+    "price": {
+        "unit": "GBP",
+        "value": 37.50
+    },
+    "tax": [
+        {
+            "taxCategory": "VAT",
+            "taxRate": 20,
+            "taxAmount": {
+                "unit": "GBP",
+                "value": 7.50
+            }
+        }
+    ],
+    "@type": "ProductOfferingPrice"
+}

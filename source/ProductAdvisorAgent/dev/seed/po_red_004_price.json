@@ -1,0 +1,24 @@
+{
+    "id": "price-red-004",
+    "name": "Red Consumer Fibre 100 - Monthly Price",
+    "description": "Monthly recurring charge for Red Consumer Fibre 100, before tax",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "lifecycleStatus": "Launched",
+    "price": {
+        "unit": "GBP",
+        "value": 33.33
+    },
+    "tax": [
+        {
+            "taxCategory": "VAT",
+            "taxRate": 20,
+            "taxAmount": {
+                "unit": "GBP",
+                "value": 6.67
+            }
+        }
+    ],
+    "@type": "ProductOfferingPrice"
+}

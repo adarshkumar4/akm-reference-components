@@ -1,0 +1,23 @@
+{
+    "id": "spec-red-001",
+    "name": "Red Business Broadband 100 Specification",
+    "description": "RED brand small business broadband product specification, 100 Mbps download speed",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+        {
+            "name": "downloadSpeed",
+            "description": "Download speed",
+            "valueType": "number",
+            "productSpecCharacteristicValue": [
+                {
+                    "isDefault": true,
+                    "valueType": "number",
+                    "unitOfMeasure": "Mbps",
+                    "value": 100
+                }
+            ]
+        }
+    ],
+    "@type": "ProductSpecification"
+}

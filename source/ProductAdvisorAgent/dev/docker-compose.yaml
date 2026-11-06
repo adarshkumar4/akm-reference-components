@@ -1,0 +1,73 @@
+# Local development stack for the Delegated AI Agent Identity PoC (TASK.md Phase 0).
+#
+# Starts:
+#   - mongo:          MongoDB used by the Product Catalog TMF620 API
+#   - r1-prodcatapi:  the Product Catalog TMF620 API (source/ProductCatalog, prodcat-dockerfile)
+#   - r1-prodcatmcp:  the existing Product Catalog MCP server (source/ProductCatalog, prodcat-mcp-dockerfile)
+#
+# Ports (documented, see TASK.md 0.1):
+#   - mongo:          27017 -> 27017 (MongoDB wire protocol)
+#   - r1-prodcatapi:  8080  -> 8080  (TMF620 API, e.g. http://localhost:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4)
+#   - r1-prodcatmcp:  8000  -> 8000  (MCP Streamable HTTP endpoint, http://localhost:8000/mcp)
+#
+# The MCP server reads the TMF620 API URL from its environment via RELEASE_NAME:
+# with RELEASE_NAME=r1 it targets http://r1-prodcatapi:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
+# (see source/ProductCatalog/MCPServerMicroservice/product_catalog_api.py).
+#
+# Usage:
+#   docker compose -f source/ProductAdvisorAgent/dev/docker-compose.yaml up -d --build
+
+services:
+  mongo:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  r1-prodcatapi:
+    build:
+      context: ../../ProductCatalog
+      dockerfile: prodcat-dockerfile
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-}
+    depends_on:
+      - mongo
+    environment:
+      COMPONENT_NAME: r1-productcatalogmanagement
+      PORT: "8080"
+      MONGODB_HOST: mongo
+      MONGODB_PORT: "27017"
+      MONGODB_DATABASE: productcatalog
+      OTL_EXPORTER_TRACE_PROTO_ENABLED: "false"
+      OTL_EXPORTER_CONSOLE_ENABLED: "false"
+    ports:
+      - "8080:8080"
+
+  r1-prodcatmcp:
+    build:
+      context: ../../ProductCatalog
+      dockerfile: prodcat-mcp-dockerfile
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-}
+    depends_on:
+      - r1-prodcatapi
+    environment:
+      RELEASE_NAME: r1
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8000"
+    ports:
+      - "8000:8000"
+
+volumes:
+  mongo-data:

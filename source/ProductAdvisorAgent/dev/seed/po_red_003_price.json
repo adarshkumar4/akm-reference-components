@@ -1,0 +1,24 @@
+{
+    "id": "price-red-003",
+    "name": "Red Business Broadband 1Gb - Monthly Price",
+    "description": "Monthly recurring charge for Red Business Broadband 1Gb, before tax",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "lifecycleStatus": "Launched",
+    "price": {
+        "unit": "GBP",
+        "value": 62.50
+    },
+    "tax": [
+        {
+            "taxCategory": "VAT",
+            "taxRate": 20,
+            "taxAmount": {
+                "unit": "GBP",
+                "value": 12.50
+            }
+        }
+    ],
+    "@type": "ProductOfferingPrice"
+}
