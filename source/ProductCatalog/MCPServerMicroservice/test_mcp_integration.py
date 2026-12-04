@@ -19,8 +19,10 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
+import pytest
+
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client
 
 # Configure logging
 logging.basicConfig(
@@ -29,26 +31,28 @@ logging.basicConfig(
 )
 logger = logging.getLogger("test_mcp_integration")
 
+pytestmark = pytest.mark.mcp
+
 
 @asynccontextmanager
 async def create_mcp_client(url: str):
     """Create and initialize an MCP client session."""
     logger.info(f"Connecting to MCP server at: {url}")
-    
-    async with streamablehttp_client(url) as (read, write, get_session_id):
+
+    async with streamable_http_client(url) as (read, write):
         async with ClientSession(read, write) as session:
-            # Initialize the session
+            # Initialize the session (legacy handshake; the server also answers
+            # server/discover for 2026-07-28 clients using mcp.Client)
             result = await session.initialize()
             logger.info("✓ MCP session initialized successfully")
-            # Note: MCP SDK may use either serverInfo or server_info depending on version
-            server_info = result.serverInfo if hasattr(result, 'serverInfo') else result.server_info
+            server_info = result.server_info
             logger.info(f"  Server: {server_info.name}")
             logger.info(f"  Version: {server_info.version}")
-            
+
             yield session
 
 
-async def test_list_tools(session: ClientSession) -> bool:
+async def _check_list_tools(session: ClientSession) -> bool:
     """Test listing available tools."""
     logger.info("\n" + "=" * 70)
     logger.info("Test: List Available Tools")
@@ -76,7 +80,7 @@ async def test_list_tools(session: ClientSession) -> bool:
         return False
 
 
-async def test_list_resources(session: ClientSession) -> bool:
+async def _check_list_resources(session: ClientSession) -> bool:
     """Test listing available resources."""
     logger.info("\n" + "=" * 70)
     logger.info("Test: List Available Resources")
@@ -103,7 +107,7 @@ async def test_list_resources(session: ClientSession) -> bool:
         return False
 
 
-async def test_list_prompts(session: ClientSession) -> bool:
+async def _check_list_prompts(session: ClientSession) -> bool:
     """Test listing available prompts."""
     logger.info("\n" + "=" * 70)
     logger.info("Test: List Available Prompts")
@@ -131,7 +135,7 @@ async def test_list_prompts(session: ClientSession) -> bool:
         return False
 
 
-async def test_call_tool(session: ClientSession) -> bool:
+async def _check_call_tool(session: ClientSession) -> bool:
     """Test calling a simple tool."""
     logger.info("\n" + "=" * 70)
     logger.info("Test: Call catalog_get Tool")
@@ -165,7 +169,7 @@ async def test_call_tool(session: ClientSession) -> bool:
         return False
 
 
-async def test_read_resource(session: ClientSession) -> bool:
+async def _check_read_resource(session: ClientSession) -> bool:
     """Test reading a resource."""
     logger.info("\n" + "=" * 70)
     logger.info("Test: Read a Schema Resource")
@@ -206,11 +210,11 @@ async def run_all_tests(server_url: str) -> bool:
             # Run all tests
             results = []
             
-            results.append(await test_list_tools(session))
-            results.append(await test_list_resources(session))
-            results.append(await test_list_prompts(session))
-            results.append(await test_call_tool(session))
-            results.append(await test_read_resource(session))
+            results.append(await _check_list_tools(session))
+            results.append(await _check_list_resources(session))
+            results.append(await _check_list_prompts(session))
+            results.append(await _check_call_tool(session))
+            results.append(await _check_read_resource(session))
             
             # Summary
             logger.info("\n" + "=" * 70)
@@ -259,6 +263,31 @@ def main():
     success = asyncio.run(run_all_tests(args.url))
     
     sys.exit(0 if success else 1)
+
+
+@pytest.mark.anyio
+async def test_list_tools(mcp_session: ClientSession) -> None:
+    assert await _check_list_tools(mcp_session)
+
+
+@pytest.mark.anyio
+async def test_list_resources(mcp_session: ClientSession) -> None:
+    assert await _check_list_resources(mcp_session)
+
+
+@pytest.mark.anyio
+async def test_list_prompts(mcp_session: ClientSession) -> None:
+    assert await _check_list_prompts(mcp_session)
+
+
+@pytest.mark.anyio
+async def test_call_tool(mcp_session: ClientSession) -> None:
+    assert await _check_call_tool(mcp_session)
+
+
+@pytest.mark.anyio
+async def test_read_resource(mcp_session: ClientSession) -> None:
+    assert await _check_read_resource(mcp_session)
 
 
 if __name__ == "__main__":

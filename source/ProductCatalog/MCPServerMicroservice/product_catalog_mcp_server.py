@@ -1,9 +1,10 @@
 # MCP Server implementation on top of TM Forum Product Catalog component.
-# This script sets up a FastMCP server that interacts with the Product Catalog API to handle queries and responses.
+# This script sets up an MCPServer that interacts with the Product Catalog API to handle queries and responses.
 #
-# The server uses Streamable HTTP transport as recommended by MCP specification 2025-06-18.
-# Streamable HTTP consolidates bidirectional communication into a single /mcp endpoint,
-# improving security, reliability, and operability in cloud/serverless environments.
+# The server uses Streamable HTTP transport, stateless by construction under MCP
+# protocol revision 2026-07-28 (the mcp SDK v2 default): no initialize handshake,
+# no Mcp-Session-Id, and server/discover answered automatically by MCPServer.
+# Pre-2026 clients are still served via the classic initialize handshake.
 #
 # Port can be specified:
 # - --port=8000 or MCP_PORT=8000 (default port is 8000)
@@ -17,7 +18,8 @@ from pathlib import Path
 
 # MCP Server imports
 from typing import Any, Dict, List, Optional
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 import uvicorn
 from starlette.applications import Starlette
 from starlette.routing import Mount
@@ -65,13 +67,10 @@ logger.info("Product Catalog MCP Server")
 # ---------------------------------------------------------------------------------------------
 # MCP server code
 
-# Initialize FastMCP server with configuration from environment or defaults
-# Host and port are configured in the constructor
-mcp = FastMCP(
-    name="product_catalog",
-    host=os.environ.get("MCP_HOST", "0.0.0.0"),
-    port=int(os.environ.get("MCP_PORT", 8000)),
-)
+# Initialize the MCPServer. In mcp SDK v2, host/port are no longer constructor
+# arguments - they are only relevant to the Streamable HTTP app factory (see
+# streamable_http_app() below) and to mcp.run(), which this module does not use.
+mcp = MCPServer(name="product_catalog")
 
 # ---------------------------------------------------------------------------------------------
 # MCP tools
@@ -2866,6 +2865,29 @@ This will help me understand the differences between these product specification
 """
 
 
+def _build_transport_security() -> TransportSecuritySettings:
+    """Build the Origin/Host validation policy for the Streamable HTTP transport.
+
+    Allowlists are opt-in via env vars so existing deployments keep working
+    unchanged until a Host/Origin allowlist is explicitly configured (e.g. via
+    the Helm chart). Set MCP_ALLOWED_HOSTS / MCP_ALLOWED_ORIGINS (comma
+    separated) to enable DNS-rebinding / Origin validation.
+    """
+    allowed_hosts = [
+        h.strip() for h in os.environ.get("MCP_ALLOWED_HOSTS", "").split(",") if h.strip()
+    ]
+    allowed_origins = [
+        o.strip() for o in os.environ.get("MCP_ALLOWED_ORIGINS", "").split(",") if o.strip()
+    ]
+    if allowed_hosts or allowed_origins:
+        return TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=allowed_hosts,
+            allowed_origins=allowed_origins,
+        )
+    return TransportSecuritySettings(enable_dns_rebinding_protection=False)
+
+
 if __name__ == "__main__":
     # Set up argument parser for command-line options
     parser = argparse.ArgumentParser(description="Product Catalog MCP Server")
@@ -2894,8 +2916,11 @@ if __name__ == "__main__":
     logger.info(f"MCP endpoint will be available at: http://{args.host}:{args.port}{mcp_path}")
 
     try:
-        # Create the MCP Starlette sub-app (serves at /mcp by default)
-        mcp_sub_app = mcp.streamable_http_app()
+        # Create the MCP Starlette sub-app (serves at /mcp by default).
+        # transport_security= applies the Origin/Host allowlist built above.
+        mcp_sub_app = mcp.streamable_http_app(
+            host=args.host, transport_security=_build_transport_security()
+        )
 
         # Mount the MCP sub-app under the component name prefix so it serves
         # at /<component_name>/mcp, matching the ingress path.

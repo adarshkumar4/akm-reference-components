@@ -148,7 +148,7 @@ Add to VS Code settings:
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-async with streamable_http_client("http://localhost:8000/mcp") as (read, write, get_session_id):
+async with streamable_http_client("http://localhost:8000/mcp") as (read, write):
     async with ClientSession(read, write) as session:
         await session.initialize()
         
@@ -223,3 +223,52 @@ For issues or questions, please refer to:
 - Project README: `source/ProductCatalog/MCPServerMicroservice/README.md`
 - Integration tests: `test_mcp_integration.py`
 - MCP community resources
+
+## MCP Python SDK v1 → v2 Upgrade (Protocol Revision 2026-07-28)
+
+This section documents the breaking API changes applied when upgrading the `mcp`
+dependency from `mcp[cli]>=1.6.0,<2` (SDK 1.9.0, protocol 2025-06-18) to
+`mcp[cli]>=2.3.0,<3` (SDK 2.3.0, protocol 2026-07-28).
+
+### Server Changes
+
+- **`FastMCP` renamed to `MCPServer`**, imported from `mcp.server.mcpserver`
+  instead of `mcp.server.fastmcp`.
+- **`host=`/`port=` removed from the constructor.** They are no longer accepted
+  by `MCPServer(...)`. `host` is now only relevant to `mcp.run()` and to the
+  `streamable_http_app(host=...)` factory; there is no `port=` argument on
+  `streamable_http_app()` at all (the ASGI server, e.g. uvicorn, owns the port).
+- **New `mcp.server.transport_security.TransportSecuritySettings`** class, used
+  to configure Host/Origin allow-listing (DNS-rebinding protection) on the
+  Streamable HTTP transport. Passed via
+  `streamable_http_app(transport_security=...)`. This project wires it up via a
+  new `_build_transport_security()` helper, opt-in via the `MCP_ALLOWED_HOSTS`
+  and `MCP_ALLOWED_ORIGINS` environment variables (comma separated); when
+  neither is set, `enable_dns_rebinding_protection=False` is used so existing
+  deployments keep their current (open) behaviour unchanged.
+- **Stateless Streamable HTTP / protocol 2026-07-28 is automatic.** No code
+  changes were needed for: the `initialize`-less `server/discover` flow,
+  `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name` header handling (a request
+  missing `MCP-Protocol-Version` now gets HTTP 400 automatically), and
+  `tools/list` responses carrying `ttlMs`/`cacheScope` (default
+  `ttlMs: 0`, `cacheScope: "private"`). Pre-2026 clients are still served via
+  the classic `initialize` handshake, unchanged.
+
+### Client / Test Changes
+
+- **`streamablehttp_client` renamed to `streamable_http_client`**, and its
+  context manager now yields a **2-tuple** `(read, write)` instead of the old
+  3-tuple `(read, write, get_session_id)` — the `get_session_id` callback was
+  removed.
+- `test_mcp_integration.py` and `test_streamable_http.py` were updated to use
+  the 2.x client and are now collectable by `pytest -m mcp` (see
+  `conftest.py` for the shared `mcp_session`/`anyio_backend` fixtures). These
+  tests require a running MCP server and skip automatically when one isn't
+  reachable at `MCP_TEST_SERVER_URL` (default `http://localhost:8000/mcp`).
+
+### Verified Behaviour
+
+- All 20 existing tools, the 5 resources and the prompts continue to work
+  unchanged through both the modern (`mcp.Client`, protocol 2026-07-28) and
+  legacy (`ClientSession.initialize()`, protocol 2025-11-25) client paths.
+- A request without the `MCP-Protocol-Version` header receives HTTP 400.

@@ -15,7 +15,8 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 1.4.4
+version: 1.5.0
+# version: 1.5.0 - Upgraded MCP server to SDK v2 (protocol 2026-07-28), bumped productcatalogmcp image to 0.15.
 # version: 1.4.4 - Fixed TMF672 specification URL (issue 63)
 # version: 1.4.3 - Added architecture diagram to README
 # version: 1.4.2 - Updated for consistency using agent skill.

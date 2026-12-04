@@ -16,10 +16,12 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import sys
 from typing import Any, Dict
 
 import httpx
+import pytest
 
 # Configure logging
 logging.basicConfig(
@@ -27,6 +29,10 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger("test_streamable_http")
+
+pytestmark = pytest.mark.mcp
+
+MCP_SERVER_URL = os.environ.get("MCP_TEST_SERVER_URL", "http://localhost:8000/mcp")
 
 
 class MCPStreamableHTTPClient:
@@ -254,6 +260,15 @@ async def run_tests(server_url: str):
         import traceback
         traceback.print_exc()
         return False
+
+
+@pytest.mark.anyio
+async def test_streamable_http_protocol(anyio_backend: str) -> None:
+    """Pytest entry point: run the legacy-handshake smoke test against a live server."""
+    from conftest import skip_unless_server_reachable
+
+    await skip_unless_server_reachable(MCP_SERVER_URL)
+    assert await run_tests(MCP_SERVER_URL)
 
 
 def main():

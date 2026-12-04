@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "httpx>=0.28.1",
-    "mcp[cli]>=1.6.0,<2",
+    "mcp[cli]>=2.3.0,<3",
     "python-dotenv>=1.0.0",
     "fastapi>=0.103.0",
     "tiktoken>=0.9.0",
@@ -15,5 +15,16 @@ dependencies = [
     "jinja2>=3.1.6",
     "python-multipart>=0.0.20"
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
 [project.scripts]
 product-catalog-mcp-server = "product_catalog_mcp_server.main:main"
+
+[tool.pytest.ini_options]
+markers = [
+    "mcp: Phase 1 tests for the MCP 2026-07-28 SDK upgrade (require a running Product Catalog MCP server).",
+]
