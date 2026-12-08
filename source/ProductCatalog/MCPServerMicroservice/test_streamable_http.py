@@ -98,7 +98,15 @@ class MCPStreamableHTTPClient:
                 if "Mcp-Session-Id" in response.headers:
                     self.session_id = response.headers["Mcp-Session-Id"]
                 
-                result = response.json()
+                if response.headers.get("content-type", "").startswith("text/event-stream"):
+                    data_lines = [
+                        line[len("data:"):].strip()
+                        for line in response.text.splitlines()
+                        if line.startswith("data:")
+                    ]
+                    result = json.loads(data_lines[-1])
+                else:
+                    result = response.json()
                 logger.debug(f"Received response: {json.dumps(result, indent=2)}")
                 
                 if "error" in result:
