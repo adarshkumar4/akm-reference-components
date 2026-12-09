@@ -2,16 +2,16 @@
 #
 # Starts:
 #   - mongo:          MongoDB used by the Product Catalog TMF620 API
-#   - r1-prodcatapi:  the Product Catalog TMF620 API (source/ProductCatalog, prodcat-dockerfile)
+#   - r1-prodcatapiv4: the Product Catalog TMF620 API (source/ProductCatalog, prodcat-v4-dockerfile)
 #   - r1-prodcatmcp:  the existing Product Catalog MCP server (source/ProductCatalog, prodcat-mcp-dockerfile)
 #
 # Ports (documented, see TASK.md 0.1):
 #   - mongo:          27017 -> 27017 (MongoDB wire protocol)
-#   - r1-prodcatapi:  8080  -> 8080  (TMF620 API, e.g. http://localhost:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4)
+#   - r1-prodcatapiv4: 8080 -> 8080  (TMF620 API, e.g. http://localhost:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4)
 #   - r1-prodcatmcp:  8000  -> 8000  (MCP Streamable HTTP endpoint, http://localhost:8000/mcp)
 #
 # The MCP server reads the TMF620 API URL from its environment via RELEASE_NAME:
-# with RELEASE_NAME=r1 it targets http://r1-prodcatapi:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
+# with RELEASE_NAME=r1 it targets http://r1-prodcatapiv4:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
 # (see source/ProductCatalog/MCPServerMicroservice/product_catalog_api.py).
 #
 # Usage:
@@ -25,10 +25,10 @@ services:
     volumes:
       - mongo-data:/data/db
 
-  r1-prodcatapi:
+  r1-prodcatapiv4:
     build:
       context: ../../ProductCatalog
-      dockerfile: prodcat-dockerfile
+      dockerfile: prodcat-v4-dockerfile
       args:
         HTTP_PROXY: ${HTTP_PROXY:-}
         HTTPS_PROXY: ${HTTPS_PROXY:-}
@@ -61,7 +61,7 @@ services:
         https_proxy: ${https_proxy:-}
         no_proxy: ${no_proxy:-}
     depends_on:
-      - r1-prodcatapi
+      - r1-prodcatapiv4
     environment:
       RELEASE_NAME: r1
       MCP_HOST: "0.0.0.0"
