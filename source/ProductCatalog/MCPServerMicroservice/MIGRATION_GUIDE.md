@@ -238,21 +238,32 @@ dependency from `mcp[cli]>=1.6.0,<2` (SDK 1.9.0, protocol 2025-06-18) to
   by `MCPServer(...)`. `host` is now only relevant to `mcp.run()` and to the
   `streamable_http_app(host=...)` factory; there is no `port=` argument on
   `streamable_http_app()` at all (the ASGI server, e.g. uvicorn, owns the port).
-- **New `mcp.server.transport_security.TransportSecuritySettings`** class, used
-  to configure Host/Origin allow-listing (DNS-rebinding protection) on the
-  Streamable HTTP transport. Passed via
-  `streamable_http_app(transport_security=...)`. This project wires it up via a
-  new `_build_transport_security()` helper, opt-in via the `MCP_ALLOWED_HOSTS`
-  and `MCP_ALLOWED_ORIGINS` environment variables (comma separated); when
-  neither is set, `enable_dns_rebinding_protection=False` is used so existing
-  deployments keep their current (open) behaviour unchanged.
+- **New `mcp.server.transport_security.TransportSecuritySettings`** class, passed
+  via `streamable_http_app(transport_security=...)`. This project sets
+  `enable_dns_rebinding_protection=False` so the SDK's Host checking stays off,
+  as before the upgrade.
+- **Origin validation is enforced unconditionally**, independent of the SDK's
+  own (opt-in) Origin check, via a new `OriginValidationMiddleware` wrapped
+  around the ASGI app. Requests without an `Origin` header (curl, the MCP SDK
+  client, server-to-server calls) are unaffected. Requests that do carry an
+  `Origin` header are rejected with HTTP 403 unless the value exactly matches an
+  entry in the `MCP_ALLOWED_ORIGINS` environment variable (comma separated).
+  This is new default-on behaviour: a browser client (e.g. MCP Inspector) must
+  have its origin added to `MCP_ALLOWED_ORIGINS` to connect.
 - **Stateless Streamable HTTP / protocol 2026-07-28 is automatic.** No code
   changes were needed for: the `initialize`-less `server/discover` flow,
   `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name` header handling (a request
   missing `MCP-Protocol-Version` now gets HTTP 400 automatically), and
-  `tools/list` responses carrying `ttlMs`/`cacheScope` (default
-  `ttlMs: 0`, `cacheScope: "private"`). Pre-2026 clients are still served via
-  the classic `initialize` handshake, unchanged.
+  `tools/list` responses carrying `ttlMs`/`cacheScope`. Pre-2026 clients are
+  still served via the classic `initialize` handshake, unchanged.
+- **`tools/list` is hinted as cacheable.** `MCPServer(cache_hints={"tools/list":
+  CacheHint(ttl_ms=300_000, scope="public")})` marks the tool list, which is
+  fixed by this module's source and carries no per-caller/catalog data, as
+  cacheable for 5 minutes and shareable across authorization contexts. This
+  only affects modern (2026-07-28, `mcp.Client`/`server/discover`) connections;
+  the legacy `initialize` handshake does not carry these fields on the wire,
+  so a `ClientSession.initialize()`-based client sees the field defaults
+  (`ttl_ms: 0`, `cache_scope: "private"`) regardless of this hint.
 
 ### Client / Test Changes
 
@@ -268,7 +279,12 @@ dependency from `mcp[cli]>=1.6.0,<2` (SDK 1.9.0, protocol 2025-06-18) to
 
 ### Verified Behaviour
 
-- All 20 existing tools, the 5 resources and the prompts continue to work
-  unchanged through both the modern (`mcp.Client`, protocol 2026-07-28) and
-  legacy (`ClientSession.initialize()`, protocol 2025-11-25) client paths.
+- All 20 existing tools are exposed through the modern client
+  (`test_all_existing_tools_exposed`), and tool listing, resource listing/reading,
+  prompt listing and tool calls pass through the 2.x `ClientSession` path
+  (`test_mcp_integration.py`).
 - A request without the `MCP-Protocol-Version` header receives HTTP 400.
+- A request with a disallowed `Origin` header receives HTTP 403 by default; a
+  request with no `Origin` header, or an allowlisted one, is unaffected.
+- A modern-path `tools/list` call (via `mcp.Client`) returns a positive `ttlMs`
+  and `cacheScope: "public"`.

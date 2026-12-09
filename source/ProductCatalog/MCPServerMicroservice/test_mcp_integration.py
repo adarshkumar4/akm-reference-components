@@ -270,6 +270,25 @@ async def test_list_tools(mcp_session: ClientSession) -> None:
     assert await _check_list_tools(mcp_session)
 
 
+EXPECTED_TOOL_NAMES = {
+    f"{entity}_{op}"
+    for entity in (
+        "catalog",
+        "category",
+        "product_specification",
+        "product_offering",
+        "product_offering_price",
+    )
+    for op in ("get", "create", "update", "delete")
+}
+
+
+@pytest.mark.anyio
+async def test_all_existing_tools_exposed(mcp_session: ClientSession) -> None:
+    tools = (await mcp_session.list_tools()).tools
+    assert {tool.name for tool in tools} == EXPECTED_TOOL_NAMES
+
+
 @pytest.mark.anyio
 async def test_list_resources(mcp_session: ClientSession) -> None:
     assert await _check_list_resources(mcp_session)

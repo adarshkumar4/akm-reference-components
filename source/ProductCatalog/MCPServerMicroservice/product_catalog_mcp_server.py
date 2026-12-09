@@ -19,6 +19,7 @@ from pathlib import Path
 # MCP Server imports
 from typing import Any, Dict, List, Optional
 from mcp.server.mcpserver import MCPServer
+from mcp.server.caching import CacheHint
 from mcp.server.transport_security import TransportSecuritySettings
 import uvicorn
 from starlette.applications import Starlette
@@ -70,7 +71,16 @@ logger.info("Product Catalog MCP Server")
 # Initialize the MCPServer. In mcp SDK v2, host/port are no longer constructor
 # arguments - they are only relevant to the Streamable HTTP app factory (see
 # streamable_http_app() below) and to mcp.run(), which this module does not use.
-mcp = MCPServer(name="product_catalog")
+#
+# cache_hints (MCP 2026-07-28, SPEC §1.2): the tool list is fixed by this
+# module's source and carries no per-caller/catalog data, so it is safe to
+# mark "public" and cacheable for a short period. tools/list is the only
+# cacheable method this server actually serves results for (resources/
+# prompts lists are empty), so it is the only one hinted here.
+mcp = MCPServer(
+    name="product_catalog",
+    cache_hints={"tools/list": CacheHint(ttl_ms=300_000, scope="public")},
+)
 
 # ---------------------------------------------------------------------------------------------
 # MCP tools
@@ -2853,27 +2863,40 @@ This will help me understand the differences between these product specification
 """
 
 
-def _build_transport_security() -> TransportSecuritySettings:
-    """Build the Origin/Host validation policy for the Streamable HTTP transport.
+def _parse_env_allowlist(env_var: str) -> List[str]:
+    """Parse a comma separated allowlist environment variable into a list."""
+    return [v.strip() for v in os.environ.get(env_var, "").split(",") if v.strip()]
 
-    Allowlists are opt-in via env vars so existing deployments keep working
-    unchanged until a Host/Origin allowlist is explicitly configured (e.g. via
-    the Helm chart). Set MCP_ALLOWED_HOSTS / MCP_ALLOWED_ORIGINS (comma
-    separated) to enable DNS-rebinding / Origin validation.
+
+class OriginValidationMiddleware:
+    """Pure ASGI middleware enforcing Origin validation (MCP 2026-07-28, SPEC §1.2).
+
+    Non-browser clients (curl, the MCP SDK client, server-to-server calls)
+    never send an Origin header and are unaffected. Browser-originated
+    requests that do send an Origin header must match MCP_ALLOWED_ORIGINS
+    (comma separated, exact match); any other Origin is rejected with HTTP 403.
     """
-    allowed_hosts = [
-        h.strip() for h in os.environ.get("MCP_ALLOWED_HOSTS", "").split(",") if h.strip()
-    ]
-    allowed_origins = [
-        o.strip() for o in os.environ.get("MCP_ALLOWED_ORIGINS", "").split(",") if o.strip()
-    ]
-    if allowed_hosts or allowed_origins:
-        return TransportSecuritySettings(
-            enable_dns_rebinding_protection=True,
-            allowed_hosts=allowed_hosts,
-            allowed_origins=allowed_origins,
-        )
-    return TransportSecuritySettings(enable_dns_rebinding_protection=False)
+
+    def __init__(self, app, allowed_origins: Optional[List[str]] = None):
+        self.app = app
+        self.allowed_origins = allowed_origins or []
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        from starlette.datastructures import Headers
+        from starlette.responses import Response
+
+        origin = Headers(scope=scope).get("origin")
+        if origin and origin not in self.allowed_origins:
+            logger.warning(f"Rejected request with disallowed Origin header: {origin}")
+            response = Response("Invalid Origin header", status_code=403)
+            await response(scope, receive, send)
+            return
+
+        await self.app(scope, receive, send)
 
 
 if __name__ == "__main__":
@@ -2905,9 +2928,11 @@ if __name__ == "__main__":
 
     try:
         # Create the MCP Starlette sub-app (serves at /mcp by default).
-        # transport_security= applies the Origin/Host allowlist built above.
         mcp_sub_app = mcp.streamable_http_app(
-            host=args.host, transport_security=_build_transport_security()
+            host=args.host,
+            transport_security=TransportSecuritySettings(
+                enable_dns_rebinding_protection=False
+            ),
         )
 
         # Mount the MCP sub-app under the component name prefix so it serves
@@ -2942,6 +2967,15 @@ if __name__ == "__main__":
             allow_methods=["*"],
             allow_headers=["*"],
             expose_headers=["*"],
+        )
+
+        # Enforce Origin validation unconditionally (MCP 2026-07-28, SPEC §1.2).
+        # Wrapped outermost so a disallowed Origin is rejected before it reaches
+        # CORS/routing. Requests without an Origin header (non-browser clients)
+        # are unaffected; browser-originated requests must be allowlisted via
+        # MCP_ALLOWED_ORIGINS.
+        app = OriginValidationMiddleware(
+            app, allowed_origins=_parse_env_allowlist("MCP_ALLOWED_ORIGINS")
         )
 
         uvicorn.run(app, host=args.host, port=args.port)
