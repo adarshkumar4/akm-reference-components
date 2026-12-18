@@ -644,6 +644,8 @@ No product data is returned in any error response.
 | Monthly price | `ProductOfferingPrice` with:<br>- `priceType = "recurring"`;<br>- `recurringChargePeriodType = "month"`;<br>- `recurringChargePeriodLength = 1`;<br>- `price { unit: "GBP", value }`, the price **before** tax;<br>- `tax[]` with one `TaxItem { taxCategory: "VAT", taxRate: 20, taxAmount { unit: "GBP", value } }`. |
 | Tax basis | **The delegation compares the price including tax**, worked out as `price.value` + the sum of `tax[].taxAmount.value`. TMF620 v4 `ProductOfferingPrice` has no tax-included amount field. |
 
+TMF620 keeps the offer, specification and price as separate resources linked by reference. `GET /productOffering` therefore returns the offer's own fields (name, lifecycle status, category, segment, term) and the references to its specification and price, not the brand, download speed or price inline. Clients that need those values follow the references, as the tool-side query in §12.4 does.
+
 ### 13.2 Test data
 
 All offers are `Launched` and available on a 24-month term.

@@ -1,0 +1,79 @@
+[
+  {
+    "id": "POP-RED-001",
+    "name": "Red Business Broadband 100 - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 29.17 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 5.83 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  },
+  {
+    "id": "POP-RED-002",
+    "name": "Red Business Broadband 500 - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 41.67 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 8.33 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  },
+  {
+    "id": "POP-RED-003",
+    "name": "Red Business Broadband 1Gb - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 62.5 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 12.5 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  },
+  {
+    "id": "POP-MVNO-001",
+    "name": "Partner Broadband 100 - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 26.67 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 5.33 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  },
+  {
+    "id": "POP-MVNO-002",
+    "name": "Partner Broadband 500 - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 37.5 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 7.5 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  },
+  {
+    "id": "POP-RED-004",
+    "name": "Red Consumer Fibre 100 - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 33.33 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 6.67 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  },
+  {
+    "id": "POP-RED-005",
+    "name": "Red Business Broadband Basic - monthly",
+    "priceType": "recurring",
+    "recurringChargePeriodType": "month",
+    "recurringChargePeriodLength": 1,
+    "price": { "unit": "GBP", "value": 20.83 },
+    "tax": [{ "taxCategory": "VAT", "taxRate": 20, "taxAmount": { "unit": "GBP", "value": 4.17 } }],
+    "lifecycleStatus": "Launched",
+    "@type": "ProductOfferingPrice"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "PO-RED-001",
+    "name": "Red Business Broadband 100",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "small-business", "name": "small-business", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-RED-001", "name": "Red Business Broadband 100", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-RED-001", "name": "Red Business Broadband 100 - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  },
+  {
+    "id": "PO-RED-002",
+    "name": "Red Business Broadband 500",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "small-business", "name": "small-business", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-RED-002", "name": "Red Business Broadband 500", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-RED-002", "name": "Red Business Broadband 500 - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  },
+  {
+    "id": "PO-RED-003",
+    "name": "Red Business Broadband 1Gb",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "small-business", "name": "small-business", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-RED-003", "name": "Red Business Broadband 1Gb", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-RED-003", "name": "Red Business Broadband 1Gb - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  },
+  {
+    "id": "PO-MVNO-001",
+    "name": "Partner Broadband 100",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "small-business", "name": "small-business", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-MVNO-001", "name": "Partner Broadband 100", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-MVNO-001", "name": "Partner Broadband 100 - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  },
+  {
+    "id": "PO-MVNO-002",
+    "name": "Partner Broadband 500",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "small-business", "name": "small-business", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-MVNO-002", "name": "Partner Broadband 500", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-MVNO-002", "name": "Partner Broadband 500 - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  },
+  {
+    "id": "PO-RED-004",
+    "name": "Red Consumer Fibre 100",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "consumer", "name": "consumer", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-RED-004", "name": "Red Consumer Fibre 100", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-RED-004", "name": "Red Consumer Fibre 100 - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  },
+  {
+    "id": "PO-RED-005",
+    "name": "Red Business Broadband Basic",
+    "lifecycleStatus": "Launched",
+    "isSellable": true,
+    "category": [{ "id": "small-business-broadband", "name": "small-business-broadband", "@referredType": "Category" }],
+    "marketSegment": [{ "id": "small-business", "name": "small-business", "@referredType": "MarketSegment" }],
+    "productSpecification": { "id": "PS-RED-005", "name": "Red Business Broadband Basic", "@referredType": "ProductSpecification" },
+    "productOfferingPrice": [{ "id": "POP-RED-005", "name": "Red Business Broadband Basic - monthly", "@referredType": "ProductOfferingPrice" }],
+    "productOfferingTerm": [{ "name": "24-month contract", "duration": { "amount": 24, "units": "month" } }],
+    "@type": "ProductOffering"
+  }
+]

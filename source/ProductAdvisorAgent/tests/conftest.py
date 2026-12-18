@@ -1,0 +1,18 @@
+import os
+
+import pytest
+
+
+@pytest.fixture(scope="session")
+def prodcat_api_url() -> str:
+    """Base URL of the Product Catalog TMF620 v4 API."""
+    return os.environ.get(
+        "PRODCAT_API_URL",
+        "http://localhost:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4",
+    ).rstrip("/")
+
+
+@pytest.fixture(scope="session")
+def mcp_url() -> str:
+    """URL of the Product Catalog MCP server endpoint."""
+    return os.environ.get("MCP_URL", "http://localhost:8000/mcp")

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "PS-RED-001",
+    "name": "Red Business Broadband 100",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 100, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  },
+  {
+    "id": "PS-RED-002",
+    "name": "Red Business Broadband 500",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 500, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  },
+  {
+    "id": "PS-RED-003",
+    "name": "Red Business Broadband 1Gb",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 1000, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  },
+  {
+    "id": "PS-MVNO-001",
+    "name": "Partner Broadband 100",
+    "brand": "MVNO",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 100, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  },
+  {
+    "id": "PS-MVNO-002",
+    "name": "Partner Broadband 500",
+    "brand": "MVNO",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 500, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  },
+  {
+    "id": "PS-RED-004",
+    "name": "Red Consumer Fibre 100",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 100, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  },
+  {
+    "id": "PS-RED-005",
+    "name": "Red Business Broadband Basic",
+    "brand": "RED",
+    "lifecycleStatus": "Launched",
+    "productSpecCharacteristic": [
+      {
+        "name": "downloadSpeed",
+        "valueType": "number",
+        "productSpecCharacteristicValue": [{ "isDefault": true, "value": 100, "valueType": "number", "unitOfMeasure": "Mbps" }]
+      }
+    ],
+    "@type": "ProductSpecification"
+  }
+]

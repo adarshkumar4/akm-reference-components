@@ -1,0 +1,27 @@
+[project]
+name = "product-advisor-agent-poc"
+version = "0.1.0"
+description = "Delegated AI Agent Identity PoC: local stack, test data and tests"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx>=0.28.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "baseline: Phase 0, developer baseline",
+    "mcp: Phase 1, MCP upgrade",
+    "mvp: Phase 2, minimum viable PoC",
+    "keycloak: Phase 3, real tokens",
+    "a2a: Phase 4, Product Advisor Agent",
+    "canvas: Phase 5, ODA Components on the Canvas",
+    "security: Phase 6, complete PoC",
+]

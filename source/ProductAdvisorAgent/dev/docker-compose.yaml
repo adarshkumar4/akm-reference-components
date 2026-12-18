@@ -1,0 +1,70 @@
+# Local stack for the Delegated AI Agent Identity PoC (Phase 0): MongoDB, the Product
+# Catalog TMF620 v4 API and the Product Catalog MCP server, without a cluster.
+#
+#   docker compose -f source/ProductAdvisorAgent/dev/docker-compose.yaml up -d --build
+#   docker compose -f source/ProductAdvisorAgent/dev/docker-compose.yaml down -v
+#
+# Ports on the host:
+#   MongoDB           27017   mongodb://localhost:27017/tmf
+#   TMF620 v4 API     8080    http://localhost:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
+#   MCP server        8000    http://localhost:8000/mcp
+#
+# The component name in the TMF620 API path is r1-productcatalogmanagement, as in a Helm
+# release called r1. The MCP server is not given COMPONENT_NAME, so it serves at /mcp.
+
+name: product-advisor-dev
+
+services:
+  mongo:
+    image: mongo:5.0.1
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  prodcat-api:
+    build:
+      context: ../../ProductCatalog
+      dockerfile: prodcat-v4-dockerfile
+      # Forward the host proxy settings (if any) to RUN steps; empty when unset
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-}
+    environment:
+      COMPONENT_NAME: r1-productcatalogmanagement
+      MONGODB_HOST: mongo
+      MONGODB_PORT: "27017"
+      MONGODB_DATABASE: tmf
+      OTL_EXPORTER_TRACE_PROTO_ENABLED: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  prodcat-mcp:
+    build:
+      context: ../../ProductCatalog
+      dockerfile: prodcat-mcp-dockerfile
+      # Forward the host proxy settings (if any) to RUN steps; empty when unset
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-}
+    environment:
+      # The MCP server reads the TMF620 API URL from this variable
+      TMF620_V4_API_URL: http://prodcat-api:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
+    ports:
+      - "8000:8080"
+    depends_on:
+      - prodcat-api

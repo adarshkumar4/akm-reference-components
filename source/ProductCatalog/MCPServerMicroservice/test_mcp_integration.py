@@ -20,7 +20,7 @@ import sys
 from contextlib import asynccontextmanager
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamable_http_client
+from mcp.client.streamable_http import streamablehttp_client
 
 # Configure logging
 logging.basicConfig(
@@ -35,7 +35,7 @@ async def create_mcp_client(url: str):
     """Create and initialize an MCP client session."""
     logger.info(f"Connecting to MCP server at: {url}")
     
-    async with streamable_http_client(url) as (read, write, get_session_id):
+    async with streamablehttp_client(url) as (read, write, get_session_id):
         async with ClientSession(read, write) as session:
             # Initialize the session
             result = await session.initialize()

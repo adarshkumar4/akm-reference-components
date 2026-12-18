@@ -97,11 +97,11 @@ charts/ProductCatalog/           # mcp.auth.* values (Phase 2), version bumps
 docker compose -f source/ProductAdvisorAgent/dev/docker-compose.yaml up -d --build
 uv run python source/ProductAdvisorAgent/dev/seed/load.py
 uv run pytest -m baseline
-uv run python source/ProductCatalog/MCPServerMicroservice/test_mcp_integration.py --url http://localhost:8000/mcp
+cd source/ProductCatalog/MCPServerMicroservice && uv run python test_mcp_integration.py --url http://localhost:8000/mcp
 ```
 
 **Exit criteria**
-- `GET /productOffering` returns the 7 offers, each with its brand, segment, term and price including tax.
+- `GET /productOffering` returns the 7 offers, each with its name, lifecycle status, market segment, term and references to its `ProductSpecification` and `ProductOfferingPrice`. Brand and download speed are read from the referenced specification, and the price including tax from the referenced price (SPEC §13.1). The offer list does not inline these values.
 - The existing MCP integration test passes unchanged.
 
 ---
