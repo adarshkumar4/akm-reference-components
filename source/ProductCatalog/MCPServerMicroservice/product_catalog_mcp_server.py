@@ -79,7 +79,7 @@ logger.info("Product Catalog MCP Server")
 # tools/list is the same for every caller, so clients may cache it and share the cached copy.
 TOOLS_LIST_TTL_MS = 300_000
 
-# Initialize the MCP server. Host and port are passed when the server is run (see __main__).
+# Initialize the MCP server. Host and port are passed when the server runs (see __main__).
 mcp = MCPServer(
     name="product_catalog",
     cache_hints={"tools/list": CacheHint(ttl_ms=TOOLS_LIST_TTL_MS, scope="public")},
