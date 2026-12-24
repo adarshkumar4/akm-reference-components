@@ -27,6 +27,18 @@ spec:
           value: {{.Release.Name}}-{{.Values.component.name}}        
         - name: TMF620_V4_API_URL
           value: http://{{.Release.Name}}-prodcatapiv4:8080/{{.Release.Name}}-{{.Values.component.name}}/tmf-api/productCatalogManagement/v4
+        {{- if .Values.mcp.auth.enabled }}
+        - name: MCP_AUTH_ENABLED
+          value: "true"
+        - name: MCP_AUTH_RESOURCE
+          value: {{ required "mcp.auth.resource is required when mcp.auth.enabled is true" .Values.mcp.auth.resource | quote }}
+        - name: MCP_AUTH_ISSUER
+          value: {{ required "mcp.auth.issuer is required when mcp.auth.enabled is true" .Values.mcp.auth.issuer | quote }}
+        - name: MCP_AUTH_JWKS_URI
+          value: {{ required "mcp.auth.jwksUri is required when mcp.auth.enabled is true" .Values.mcp.auth.jwksUri | quote }}
+        - name: MCP_AUTH_TRUSTED_AGENTS
+          value: {{ join "," .Values.mcp.auth.trustedAgents | quote }}
+        {{- end }}
         imagePullPolicy: Always
         ports:
         - name: {{.Release.Name}}-pcmcp

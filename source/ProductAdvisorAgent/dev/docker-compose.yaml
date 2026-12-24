@@ -8,6 +8,7 @@
 #   MongoDB           27017   mongodb://localhost:27017/tmf
 #   TMF620 v4 API     8080    http://localhost:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
 #   MCP server        8000    http://localhost:8000/mcp
+#   MCP server (auth) 8001    http://localhost:8001/mcp   (Phase 2: OAuth protection on)
 #
 # The component name in the TMF620 API path is r1-productcatalogmanagement, as in a Helm
 # release called r1. The MCP server is not given COMPONENT_NAME, so it serves at /mcp.
@@ -66,5 +67,33 @@ services:
       TMF620_V4_API_URL: http://prodcat-api:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
     ports:
       - "8000:8080"
+    depends_on:
+      - prodcat-api
+
+  # The same MCP server with mcp.auth.enabled=true (Phase 2). It trusts the test issuer that the pytest
+  # fixture (tests/token_issuer.py) and dev/demo_mvp.py serve on host port 9100, reached through host-gateway.
+  prodcat-mcp-auth:
+    build:
+      context: ../../ProductCatalog
+      dockerfile: prodcat-mcp-dockerfile
+      # Forward the host proxy settings (if any) to RUN steps; empty when unset
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-}
+    environment:
+      TMF620_V4_API_URL: http://prodcat-api:8080/r1-productcatalogmanagement/tmf-api/productCatalogManagement/v4
+      MCP_AUTH_ENABLED: "true"
+      MCP_AUTH_RESOURCE: http://localhost:8001/mcp
+      MCP_AUTH_ISSUER: http://localhost:9100
+      MCP_AUTH_JWKS_URI: http://host.docker.internal:9100/jwks.json
+      MCP_AUTH_TRUSTED_AGENTS: agent:product-advisor-agent
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8001:8080"
     depends_on:
       - prodcat-api

@@ -277,6 +277,21 @@ The server will start on `http://localhost:8000` with the MCP endpoint at `http:
 
 - `MCP_PORT`: Port for the server (default: 8000)
 - `MCP_HOST`: Host address to bind to (default: 0.0.0.0)
+- `MCP_AUTH_ENABLED`: `true` turns on OAuth protection (default: `false`, the server is unauthenticated). The next four variables are then used.
+- `MCP_AUTH_RESOURCE`: The URL of the MCP endpoint. It is the audience (`aud`) that access tokens must carry.
+- `MCP_AUTH_ISSUER`: The issuer (`iss`) of the access tokens.
+- `MCP_AUTH_JWKS_URI`: Where the issuer publishes its signing keys.
+- `MCP_AUTH_TRUSTED_AGENTS`: Comma-separated agent subjects (`act.sub`) that may act for a user.
+
+### OAuth protection
+
+With `MCP_AUTH_ENABLED=true` the server is an OAuth resource server (Helm values `mcp.auth.*`):
+
+- `GET /.well-known/oauth-protected-resource` serves the Protected Resource Metadata (RFC 9728). Every 401 carries `WWW-Authenticate: Bearer resource_metadata="…"`.
+- Every request needs a JWT bearer token. A token that is missing, expired, signed by another key, from another issuer or for another audience gets 401 `invalid_token`.
+- Every tool needs a scope, or the call gets 403 `insufficient_scope`: `product-catalog.read` for the `*_get` tools, `product-catalog.write` for the other existing tools, and `product-offer.search` for `search_product_offers`.
+- `search_product_offers` (registered only when auth is on) also needs a delegation: `sub` is the user, `act.sub` is a trusted agent, and the token has exactly one `product_offer_search` authorization detail. Its price range (GBP, including tax) and permitted brands come only from the token, never from the tool arguments, and the query is filtered with them before any result is returned.
+- Each decision is written to the log as one JSON audit line. The raw token is never logged.
 
 ### Command-Line Arguments
 

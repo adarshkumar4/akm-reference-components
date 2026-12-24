@@ -37,6 +37,9 @@ ENV/
 .coverage
 htmlcov/
 
+# The test issuer's private key (tests/token_issuer.py)
+.issuer-key.pem
+
 # Logs
 *.log
 

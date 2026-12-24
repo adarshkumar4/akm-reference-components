@@ -2,6 +2,23 @@ import os
 
 import pytest
 
+from token_issuer import TokenIssuer
+
+
+@pytest.fixture(scope="session")
+def token_issuer():
+    """The test issuer: serves its JWKS on host port 9100 and mints the PoC tokens (SPEC section 8)."""
+    issuer = TokenIssuer()
+    issuer.start()
+    yield issuer
+    issuer.stop()
+
+
+@pytest.fixture(scope="session")
+def mcp_auth_url() -> str:
+    """URL of the Product Catalog MCP server with OAuth protection on (compose service prodcat-mcp-auth)."""
+    return os.environ.get("MCP_AUTH_URL", "http://localhost:8001/mcp")
+
 
 @pytest.fixture(scope="session")
 def prodcat_api_url() -> str:

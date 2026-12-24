@@ -39,6 +39,8 @@ RUN uv pip install -e . --system
 # Copy source code
 COPY MCPServerMicroservice/product_catalog_api.py /app/
 COPY MCPServerMicroservice/product_catalog_mcp_server.py /app/
+COPY MCPServerMicroservice/offer_search.py /app/
+COPY MCPServerMicroservice/auth /app/auth
 
 # Expose the port for the Streamable HTTP server
 EXPOSE 8080

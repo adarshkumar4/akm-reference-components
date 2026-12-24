@@ -33,6 +33,8 @@ By default, this feature is not enabled. You can enable it by setting `component
 helm install <release name> oda-components/productcatalog --set component.MCPServer.enabled=true -n components
 ```
 
+The MCP server can also be protected with OAuth 2.0 access tokens, for delegated AI agent access. It is off by default; turn it on with `mcp.auth.enabled=true` and set `mcp.auth.resource`, `mcp.auth.issuer`, `mcp.auth.jwksUri` and `mcp.auth.trustedAgents`. See the [MCP server README](../../source/ProductCatalog/MCPServerMicroservice/README.md#oauth-protection).
+
 ### TMF620 v4 and v5
 
 The component exposes TMF620 v4.0.0 and v5.0.0 as two versions of one API (`productcatalogmanagement`, TMF620), so the Canvas creates two ExposedAPIs:
